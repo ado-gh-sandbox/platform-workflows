@@ -1,0 +1,79 @@
+# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
+# steps that need the platform or the application's code are notices. Not for real use.
+name: lambda
+'on':
+  workflow_call:
+    inputs:
+      function-name:
+        type: string
+        required: true
+      environment:
+        type: string
+        required: true
+      aws-role:
+        type: string
+        required: true
+      aws-region:
+        type: string
+        required: false
+        default: us-east-2
+      runtime:
+        type: string
+        required: false
+        default: auto
+      keyvault:
+        type: string
+        required: false
+        default: ''
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: Build, test and package (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Build, test and package would run here; needs the application's code"
+    - name: sonar-scan (sandbox)
+      id: sonar-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::sonar-scan would run here; needs SONAR_HOST_URL, SONAR_TOKEN"
+    - name: checkmarx-scan (sandbox)
+      id: checkmarx-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
+    - name: actions/upload-artifact (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    steps:
+    - name: actions/download-artifact (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/download-artifact would run here; uses actions/download-artifact"
+    - name: aws-actions/configure-aws-credentials (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
+    - name: Deploy function (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Deploy function would run here; needs the application's code"
