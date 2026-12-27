@@ -1,0 +1,102 @@
+# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
+# steps that need the platform or the application's code are notices. Not for real use.
+name: terraform
+'on':
+  workflow_call:
+    inputs:
+      terraform-version:
+        type: string
+        required: true
+      working-directory:
+        type: string
+        required: false
+        default: terraform
+      environment:
+        type: string
+        required: true
+      aws-role:
+        type: string
+        required: true
+      aws-region:
+        type: string
+        required: false
+        default: us-east-2
+      apply:
+        type: boolean
+        required: false
+        default: false
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: hashicorp/setup-terraform (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::hashicorp/setup-terraform would run here; uses hashicorp/setup-terraform"
+    - name: aws-actions/configure-aws-credentials (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
+    - name: step (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::step would run here; needs the application's code"
+    - name: checkmarx-scan (sandbox)
+      id: checkmarx-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
+    - name: step (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::step would run here; needs the application's code"
+    - name: actions/upload-artifact (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
+  apply:
+    if: ${{ inputs.apply }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: hashicorp/setup-terraform (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::hashicorp/setup-terraform would run here; uses hashicorp/setup-terraform"
+    - name: aws-actions/configure-aws-credentials (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
+    - name: actions/download-artifact (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/download-artifact would run here; uses actions/download-artifact"
+    - name: step (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::step would run here; needs the application's code"
