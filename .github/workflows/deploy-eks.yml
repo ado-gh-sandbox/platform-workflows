@@ -1,0 +1,87 @@
+# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
+# steps that need the platform or the application's code are notices. Not for real use.
+name: deploy-eks
+'on':
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      image-digest:
+        type: string
+        required: true
+      aws-role:
+        type: string
+        required: true
+      aws-region:
+        type: string
+        required: false
+        default: us-east-2
+      cluster:
+        type: string
+        required: true
+      release:
+        type: string
+        required: true
+      keyvault:
+        type: string
+        required: false
+        default: ''
+      smoke-tests:
+        type: boolean
+        required: false
+        default: false
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.environment }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: verify-signature (sandbox)
+      id: verify-signature
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::verify-signature would run here; uses sigstore/cosign-installer"
+    - name: Verify image signature (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Verify image signature would run here; needs the application's code"
+    - name: aws-actions/configure-aws-credentials (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
+    - name: Read Key Vault secrets at runtime (sandbox)
+      if: ${{ inputs.keyvault != '' }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Read Key Vault secrets at runtime would run here; needs AZURE_CLIENT_ID, AZURE_TENANT_ID"
+    - name: Export Key Vault secrets as masked environment values (sandbox)
+      if: ${{ inputs.keyvault != '' }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Export Key Vault secrets as masked environment values would run here; needs the application's code"
+    - name: azure/setup-helm (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::azure/setup-helm would run here; uses azure/setup-helm"
+    - name: Deploy (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Deploy would run here; needs the application's code"
+    - name: Smoke tests (sandbox)
+      if: ${{ inputs.smoke-tests }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Smoke tests would run here; needs the application's code"
