@@ -1,5 +1,5 @@
-# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
-# steps that need the platform or the application's code are notices. Not for real use.
+# Sandbox copy (build level) published by Pipeline Factory. The jobs, inputs and environments are the
+# standard's; build and test steps run, steps that need the platform are checks or notices. Not for real use.
 name: java-ci
 'on':
   workflow_call:
@@ -32,16 +32,13 @@ jobs:
       digest: ${{ steps.push.outputs.digest }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - name: actions/setup-java (sandbox)
-      shell: bash
-      working-directory: .
+    - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+    - name: Build and test
       run: |
-        echo "::notice title=Sandbox::actions/setup-java would run here; uses actions/setup-java"
-    - name: Build and test (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::Build and test would run here; needs the application's code"
+        mvn -B ${{ inputs.maven-goals }}
     - name: sonar-scan (sandbox)
       id: sonar-scan
       shell: bash
@@ -59,38 +56,21 @@ jobs:
       working-directory: .
       run: |
         echo "::notice title=Sandbox::jfrog/setup-jfrog-cli would run here; needs JFROG_ACCESS_TOKEN, JFROG_URL"
-    - name: Publish Maven artifacts (sandbox)
+    - name: 'Publish Maven artifacts (sandbox: checked, not changed)'
       if: ${{ inputs.publish-packages }}
-      shell: bash
-      working-directory: .
       run: |
-        echo "::notice title=Sandbox::Publish Maven artifacts would run here; needs the application's code"
-    - name: Build image (sandbox)
-      shell: bash
-      working-directory: .
+        echo "::notice title=Sandbox::jf mvn deploy would run here; it needs the platform"
+    - name: Build image
       run: |
-        echo "::notice title=Sandbox::Build image would run here; needs JFROG_URL"
-    - name: xray-scan (sandbox)
-      id: xray-scan
-      shell: bash
-      working-directory: .
+        docker build -t "registry.sandbox.invalid/docker-local/${{ inputs.image }}:${{ github.sha }}" .
+    - id: xray-scan
       run: |
-        echo "::notice title=Sandbox::xray-scan would run here; needs JFROG_URL"
-    - name: push (sandbox)
-      id: push
-      shell: bash
-      working-directory: .
+        echo "::notice title=Sandbox::jf docker scan would run here; it needs the platform"
+    - id: push
       run: |
-        echo "::notice title=Sandbox::push would run here; needs JFROG_URL"
-        echo "digest=sandbox" >> "$GITHUB_OUTPUT"
-    - name: sigstore/cosign-installer (sandbox)
-      shell: bash
-      working-directory: .
+        echo "::notice title=Sandbox::jf docker push would run here; it needs the platform"
+        echo "digest=$(docker inspect --format='{{.Id}}' "registry.sandbox.invalid/docker-local/${{ inputs.image }}:${{ github.sha }}")" >> "$GITHUB_OUTPUT"
+    - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+    - id: cosign-sign
       run: |
-        echo "::notice title=Sandbox::sigstore/cosign-installer would run here; uses sigstore/cosign-installer"
-    - name: cosign-sign (sandbox)
-      id: cosign-sign
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::cosign-sign would run here; needs the application's code"
+        echo "::notice title=Sandbox::cosign sign --yes would run here; it needs the platform"
