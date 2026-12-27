@@ -1,0 +1,96 @@
+# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
+# steps that need the platform or the application's code are notices. Not for real use.
+name: java-ci
+'on':
+  workflow_call:
+    inputs:
+      java-version:
+        type: string
+        required: true
+      image:
+        type: string
+        required: true
+      maven-goals:
+        type: string
+        required: false
+        default: verify
+      publish-packages:
+        type: boolean
+        required: false
+        default: false
+    outputs:
+      image-digest:
+        value: ${{ jobs.build.outputs.digest }}
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - name: actions/setup-java (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/setup-java would run here; uses actions/setup-java"
+    - name: Build and test (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Build and test would run here; needs the application's code"
+    - name: sonar-scan (sandbox)
+      id: sonar-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::sonar-scan would run here; needs SONAR_HOST_URL, SONAR_TOKEN"
+    - name: checkmarx-scan (sandbox)
+      id: checkmarx-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
+    - name: jfrog/setup-jfrog-cli (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::jfrog/setup-jfrog-cli would run here; needs JFROG_ACCESS_TOKEN, JFROG_URL"
+    - name: Publish Maven artifacts (sandbox)
+      if: ${{ inputs.publish-packages }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Publish Maven artifacts would run here; needs the application's code"
+    - name: Build image (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Build image would run here; needs JFROG_URL"
+    - name: xray-scan (sandbox)
+      id: xray-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::xray-scan would run here; needs JFROG_URL"
+    - name: push (sandbox)
+      id: push
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::push would run here; needs JFROG_URL"
+        echo "digest=sandbox" >> "$GITHUB_OUTPUT"
+    - name: sigstore/cosign-installer (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::sigstore/cosign-installer would run here; uses sigstore/cosign-installer"
+    - name: cosign-sign (sandbox)
+      id: cosign-sign
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::cosign-sign would run here; needs the application's code"
