@@ -1,5 +1,5 @@
-# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
-# steps that need the platform or the application's code are notices. Not for real use.
+# Sandbox copy (build level) published by Pipeline Factory. The jobs, inputs and environments are the
+# standard's; build and test steps run, steps that need the platform are checks or notices. Not for real use.
 name: lambda
 'on':
   workflow_call:
@@ -34,11 +34,10 @@ jobs:
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - name: Build, test and package (sandbox)
-      shell: bash
-      working-directory: .
+    - name: Build, test and package
       run: |
-        echo "::notice title=Sandbox::Build, test and package would run here; needs the application's code"
+        if [ -f package.json ]; then npm ci && npm test && zip -r function.zip . -x "*.git*"; \
+        else dotnet test && dotnet lambda package -o function.zip; fi
     - name: sonar-scan (sandbox)
       id: sonar-scan
       shell: bash
@@ -51,29 +50,24 @@ jobs:
       working-directory: .
       run: |
         echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
-    - name: actions/upload-artifact (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: function
+        path: function.zip
   deploy:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: ${{ inputs.environment }}
     steps:
-    - name: actions/download-artifact (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::actions/download-artifact would run here; uses actions/download-artifact"
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: function
     - name: aws-actions/configure-aws-credentials (sandbox)
       shell: bash
       working-directory: .
       run: |
         echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
-    - name: Deploy function (sandbox)
-      shell: bash
-      working-directory: .
+    - name: 'Deploy function (sandbox: checked, not changed)'
       run: |
-        echo "::notice title=Sandbox::Deploy function would run here; needs the application's code"
+        unzip -l function.zip && echo "::notice title=Sandbox::aws lambda update-function-code would deploy the package listed in the log"
