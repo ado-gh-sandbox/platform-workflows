@@ -1,5 +1,5 @@
-# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
-# steps that need the platform or the application's code are notices. Not for real use.
+# Sandbox copy (build level) published by Pipeline Factory. The jobs, inputs and environments are the
+# standard's; build and test steps run, steps that need the platform are checks or notices. Not for real use.
 name: dotnet-ci
 'on':
   workflow_call:
@@ -39,27 +39,19 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         fetch-depth: 0
-    - name: actions/setup-dotnet (sandbox)
-      shell: bash
-      working-directory: .
+    - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+      with:
+        dotnet-version: ${{ inputs.dotnet-version }}
+    - name: Build
       run: |
-        echo "::notice title=Sandbox::actions/setup-dotnet would run here; uses actions/setup-dotnet"
-    - name: Build (sandbox)
-      shell: bash
-      working-directory: .
+        dotnet build --configuration Release -p:Version=1.0.${{ github.run_number }}
+    - name: Unit tests
       run: |
-        echo "::notice title=Sandbox::Build would run here; needs the application's code"
-    - name: Unit tests (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::Unit tests would run here; needs the application's code"
-    - name: Integration tests (sandbox)
+        dotnet test --configuration Release --no-build --filter "${{ inputs.test-filter }}" --logger "junit;LogFilePath=test-results/{assembly}.xml"
+    - name: Integration tests
       if: ${{ inputs.integration-tests && github.event_name == 'schedule' }}
-      shell: bash
-      working-directory: .
       run: |
-        echo "::notice title=Sandbox::Integration tests would run here; needs the application's code"
+        dotnet test --configuration Release --no-build --filter "Category=Integration" --logger "junit;LogFilePath=test-results/integration-{assembly}.xml"
     - name: sonar-scan (sandbox)
       id: sonar-scan
       shell: bash
@@ -77,44 +69,30 @@ jobs:
       working-directory: .
       run: |
         echo "::notice title=Sandbox::jfrog/setup-jfrog-cli would run here; needs JFROG_ACCESS_TOKEN, JFROG_URL"
-    - name: Pack and publish packages (sandbox)
+    - name: 'Pack and publish packages (sandbox: checked, not changed)'
       if: ${{ inputs.publish-packages }}
-      shell: bash
-      working-directory: .
       run: |
-        echo "::notice title=Sandbox::Pack and publish packages would run here; needs the application's code"
-    - name: Build image (sandbox)
-      shell: bash
-      working-directory: .
+        dotnet pack --configuration Release --no-build -p:PackageVersion=1.0.${{ github.run_number }} -o packages
+        echo "::notice title=Sandbox::jf rt upload would run here; it needs the platform"
+    - name: Build image
       run: |
-        echo "::notice title=Sandbox::Build image would run here; needs JFROG_URL"
-    - name: Xray scan (sandbox)
-      id: xray-scan
-      shell: bash
-      working-directory: .
+        docker build -t "registry.sandbox.invalid/docker-local/${{ inputs.image }}:${{ github.sha }}" .
+    - id: xray-scan
+      name: 'Xray scan (sandbox: checked, not changed)'
       run: |
-        echo "::notice title=Sandbox::Xray scan would run here; needs JFROG_URL"
-    - name: Push image (sandbox)
-      id: push
-      shell: bash
-      working-directory: .
+        echo "::notice title=Sandbox::jf docker scan would run here; it needs the platform"
+    - id: push
+      name: 'Push image (sandbox: checked, not changed)'
       run: |
-        echo "::notice title=Sandbox::Push image would run here; needs JFROG_URL"
-        echo "digest=sandbox" >> "$GITHUB_OUTPUT"
-    - name: sigstore/cosign-installer (sandbox)
-      shell: bash
-      working-directory: .
+        echo "::notice title=Sandbox::jf docker push would run here; it needs the platform"
+        echo "digest=$(docker inspect --format='{{.Id}}' "registry.sandbox.invalid/docker-local/${{ inputs.image }}:${{ github.sha }}")" >> "$GITHUB_OUTPUT"
+    - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac
+    - id: cosign-sign
+      name: 'Sign image (sandbox: checked, not changed)'
       run: |
-        echo "::notice title=Sandbox::sigstore/cosign-installer would run here; uses sigstore/cosign-installer"
-    - name: Sign image (sandbox)
-      id: cosign-sign
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::Sign image would run here; needs the application's code"
-    - name: actions/upload-artifact (sandbox)
+        echo "::notice title=Sandbox::cosign sign --yes would run here; it needs the platform"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       if: always()
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
+      with:
+        name: test-results
+        path: test-results
