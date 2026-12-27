@@ -1,0 +1,120 @@
+# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
+# steps that need the platform or the application's code are notices. Not for real use.
+name: dotnet-ci
+'on':
+  workflow_call:
+    inputs:
+      dotnet-version:
+        type: string
+        required: true
+      image:
+        type: string
+        required: true
+      test-filter:
+        type: string
+        required: false
+        default: Category!=Integration
+      integration-tests:
+        type: boolean
+        required: false
+        default: false
+      publish-packages:
+        type: boolean
+        required: false
+        default: false
+    outputs:
+      image-digest:
+        description: Digest of the signed image, promoted unchanged to every environment
+        value: ${{ jobs.build.outputs.digest }}
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        fetch-depth: 0
+    - name: actions/setup-dotnet (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/setup-dotnet would run here; uses actions/setup-dotnet"
+    - name: Build (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Build would run here; needs the application's code"
+    - name: Unit tests (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Unit tests would run here; needs the application's code"
+    - name: Integration tests (sandbox)
+      if: ${{ inputs.integration-tests && github.event_name == 'schedule' }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Integration tests would run here; needs the application's code"
+    - name: sonar-scan (sandbox)
+      id: sonar-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::sonar-scan would run here; needs SONAR_HOST_URL, SONAR_TOKEN"
+    - name: checkmarx-scan (sandbox)
+      id: checkmarx-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
+    - name: jfrog/setup-jfrog-cli (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::jfrog/setup-jfrog-cli would run here; needs JFROG_ACCESS_TOKEN, JFROG_URL"
+    - name: Pack and publish packages (sandbox)
+      if: ${{ inputs.publish-packages }}
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Pack and publish packages would run here; needs the application's code"
+    - name: Build image (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Build image would run here; needs JFROG_URL"
+    - name: Xray scan (sandbox)
+      id: xray-scan
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Xray scan would run here; needs JFROG_URL"
+    - name: Push image (sandbox)
+      id: push
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Push image would run here; needs JFROG_URL"
+        echo "digest=sandbox" >> "$GITHUB_OUTPUT"
+    - name: sigstore/cosign-installer (sandbox)
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::sigstore/cosign-installer would run here; uses sigstore/cosign-installer"
+    - name: Sign image (sandbox)
+      id: cosign-sign
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::Sign image would run here; needs the application's code"
+    - name: actions/upload-artifact (sandbox)
+      if: always()
+      shell: bash
+      working-directory: .
+      run: |
+        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
