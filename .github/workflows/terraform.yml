@@ -1,5 +1,5 @@
-# Sandbox copy published by Pipeline Factory. The jobs, inputs and environments are the standard's;
-# steps that need the platform or the application's code are notices. Not for real use.
+# Sandbox copy (build level) published by Pipeline Factory. The jobs, inputs and environments are the
+# standard's; build and test steps run, steps that need the platform are checks or notices. Not for real use.
 name: terraform
 'on':
   workflow_call:
@@ -38,37 +38,28 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - name: hashicorp/setup-terraform (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::hashicorp/setup-terraform would run here; uses hashicorp/setup-terraform"
+    - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+      with:
+        terraform_version: ${{ inputs.terraform-version }}
     - name: aws-actions/configure-aws-credentials (sandbox)
       shell: bash
       working-directory: .
       run: |
         echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
-    - name: step (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::step would run here; needs the application's code"
+    - run: |
+        terraform fmt -check && terraform init -input=false -backend=false && terraform validate
     - name: checkmarx-scan (sandbox)
       id: checkmarx-scan
       shell: bash
       working-directory: .
       run: |
         echo "::notice title=Sandbox::checkmarx-scan would run here; needs CHECKMARX_BASE_URI, CHECKMARX_CLIENT_ID, CHECKMARX_CLIENT_SECRET, CHECKMARX_TENANT"
-    - name: step (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::step would run here; needs the application's code"
-    - name: actions/upload-artifact (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::actions/upload-artifact would run here; uses actions/upload-artifact"
+    - run: |
+        terraform validate && echo sandbox > tfplan && echo "::notice title=Sandbox::terraform plan needs AWS credentials and the state; validated instead"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: tfplan
+        path: ${{ inputs.working-directory }}/tfplan
   apply:
     if: ${{ inputs.apply }}
     needs: plan
@@ -80,23 +71,17 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-    - name: hashicorp/setup-terraform (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::hashicorp/setup-terraform would run here; uses hashicorp/setup-terraform"
+    - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+      with:
+        terraform_version: ${{ inputs.terraform-version }}
     - name: aws-actions/configure-aws-credentials (sandbox)
       shell: bash
       working-directory: .
       run: |
         echo "::notice title=Sandbox::aws-actions/configure-aws-credentials would run here; uses aws-actions/configure-aws-credentials"
-    - name: actions/download-artifact (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::actions/download-artifact would run here; uses actions/download-artifact"
-    - name: step (sandbox)
-      shell: bash
-      working-directory: .
-      run: |
-        echo "::notice title=Sandbox::step would run here; needs the application's code"
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: tfplan
+        path: ${{ inputs.working-directory }}
+    - run: |
+        terraform init -input=false -backend=false && echo "::notice title=Sandbox::terraform apply would apply the reviewed plan here"
